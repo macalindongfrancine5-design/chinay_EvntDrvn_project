@@ -180,6 +180,76 @@ async function renderInventory(req, res) {
   };
   filteredProducts = filteredProducts.sort(sorters[selectedSort]);
 
+  const movementRows = await StockMovement.findAll({
+    include: [{ model: Product, attributes: ["name", "sellingPrice", "unit"] }],
+    order: [["createdAt", "ASC"]]
+  });
+  const now = new Date();
+  now.setUTCHours(0, 0, 0, 0);
+  const currentPeriodStart = new Date(now);
+  currentPeriodStart.setUTCDate(currentPeriodStart.getUTCDate() - 7);
+  const previousPeriodStart = new Date(currentPeriodStart);
+  previousPeriodStart.setUTCDate(previousPeriodStart.getUTCDate() - 7);
+  const salesByProduct = new Map();
+  movementRows.forEach((movement) => {
+    if (movement.type !== "stock_out") return;
+    const item = movement.get({ plain: true });
+    const productId = item.ProductId;
+    const quantity = Number(item.quantity);
+    const revenue = quantity * Number(item.Product?.sellingPrice || 0);
+    const existing = salesByProduct.get(productId) || {
+      productId,
+      name: item.Product?.name || "Unknown product",
+      unit: item.Product?.unit || "pcs",
+      quantity: 0,
+      revenue: 0,
+      currentQuantity: 0,
+      previousQuantity: 0
+    };
+    existing.quantity += quantity;
+    existing.revenue += revenue;
+    const movementDate = new Date(item.createdAt);
+    if (movementDate >= currentPeriodStart) existing.currentQuantity += quantity;
+    else if (movementDate >= previousPeriodStart) existing.previousQuantity += quantity;
+    salesByProduct.set(productId, existing);
+  });
+  const salesRows = [...salesByProduct.values()].sort((a, b) => b.quantity - a.quantity).map((item) => {
+    const growth = item.previousQuantity > 0
+      ? ((item.currentQuantity - item.previousQuantity) / item.previousQuantity) * 100
+      : (item.currentQuantity > 0 ? 100 : 0);
+    return {
+      ...item,
+      quantityDisplay: item.quantity.toLocaleString("en-PH", { maximumFractionDigits: 2 }),
+      revenueDisplay: item.revenue.toLocaleString("en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+      growthDisplay: `${growth >= 0 ? "+" : ""}${growth.toFixed(1)}%`,
+      growthArrow: growth > 0 ? "↑" : growth < 0 ? "↓" : "→",
+      isGrowthNeutral: growth === 0,
+      isGrowthPositive: growth >= 0
+    };
+  });
+  const salesById = new Map(salesRows.map((item) => [String(item.productId), item]));
+  filteredProducts.forEach((product) => {
+    const sales = salesById.get(String(product.id));
+    product.soldQuantityDisplay = sales?.quantityDisplay || "0";
+    product.salesRevenueDisplay = sales?.revenueDisplay || "0.00";
+    product.salesGrowthDisplay = sales?.growthDisplay || "0.0%";
+    product.salesGrowthArrow = sales?.growthArrow || "→";
+    product.isSalesGrowthNeutral = sales?.isGrowthNeutral ?? true;
+    product.isSalesGrowthPositive = sales?.isGrowthPositive ?? true;
+  });
+
+  const pageSize = 10;
+  const requestedPage = Number.parseInt(req.query.page, 10);
+  const currentPage = Number.isFinite(requestedPage) && requestedPage > 0 ? requestedPage : 1;
+  const totalPages = Math.max(1, Math.ceil(filteredProducts.length / pageSize));
+  const selectedPage = Math.min(currentPage, totalPages);
+  const pageStart = (selectedPage - 1) * pageSize;
+  const paginatedProducts = filteredProducts.slice(pageStart, pageStart + pageSize);
+  const pageNumbers = Array.from({ length: totalPages }, (_, index) => ({
+    number: index + 1,
+    isCurrent: index + 1 === selectedPage
+  }));
+
   const recentMovements = await StockMovement.findAll({
     include: [
       { model: Product, attributes: ["name", "sku"] },
@@ -207,12 +277,13 @@ async function renderInventory(req, res) {
     isInventory: true,
     isAdmin: req.session.userRole === "admin",
     canAddProducts: ["admin", "staff"].includes(req.session.userRole),
-    products: filteredProducts,
+    products: paginatedProducts,
     categories: categories.map((name) => ({ name, isSelected: name === category })),
     recentMovements: recentMovements.map((movement) => {
       const item = movement.get({ plain: true });
       item.movementLabel = item.type === "stock_in" ? "Stock in" : "Stock out";
       item.movementClass = item.type === "stock_in" ? "movement-in" : "movement-out";
+      item.movementArrow = item.type === "stock_in" ? "↑" : "↓";
       item.quantityDisplay = Number(item.quantity).toLocaleString("en-PH", { maximumFractionDigits: 2 });
       item.dateDisplay = new Date(item.createdAt).toLocaleString("en-PH", { dateStyle: "medium", timeStyle: "short" });
       item.userResponsible = item.User?.name || "System / legacy record";
@@ -235,6 +306,17 @@ async function renderInventory(req, res) {
     hasProducts: products.length > 0,
     hasFilteredProducts: filteredProducts.length > 0,
     hasMovements: recentMovements.length > 0,
+    salesRows,
+    hasSalesRows: salesRows.length > 0,
+    pageNumbers,
+    hasMultiplePages: totalPages > 1,
+    canPreviousPage: selectedPage > 1,
+    canNextPage: selectedPage < totalPages,
+    previousPage: selectedPage - 1,
+    nextPage: selectedPage + 1,
+    currentPage: selectedPage,
+    totalPages,
+    filteredCount: filteredProducts.length,
     ...summary,
     availableStockDisplay: summary.availableStock.toLocaleString("en-PH", { maximumFractionDigits: 2 })
   });

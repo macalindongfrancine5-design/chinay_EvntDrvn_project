@@ -24,7 +24,83 @@
           <div class="metric-card"><div class="metric-top"><span class="metric-label">Active products</span><span class="metric-icon icon-green" aria-hidden="true">▤</span></div><strong class="metric-value">{{totalProducts}}</strong><span class="metric-caption">Products currently tracked</span></div>
           <div class="metric-card"><div class="metric-top"><span class="metric-label">Low stock</span><span class="metric-icon icon-amber" aria-hidden="true">!</span></div><strong class="metric-value">{{lowStockCount}}</strong><span class="metric-caption">At or below reorder level</span></div>
           <div class="metric-card"><div class="metric-top"><span class="metric-label">Out of stock</span><span class="metric-icon icon-red" aria-hidden="true">−</span></div><strong class="metric-value">{{outOfStockCount}}</strong><span class="metric-caption">Items with no quantity left</span></div>
-          <div class="metric-card"><div class="metric-top"><span class="metric-label">Stock movements</span><span class="metric-icon icon-blue" aria-hidden="true">↕</span></div><strong class="metric-value">{{movementCount}}</strong><span class="metric-caption">Recorded stock changes</span></div>
+          <div class="metric-card"><div class="metric-top"><span class="metric-label">Revenue sales</span><span class="metric-icon icon-blue" aria-hidden="true">₱</span></div><strong class="metric-value metric-currency">₱{{totalRevenueDisplay}}</strong><span class="metric-caption">{{totalSalesDisplay}} units sold</span></div>
+        </section>
+
+        <section class="dashboard-grid">
+          <article class="panel sales-chart-panel">
+            <div class="panel-heading">
+              <div><h2>Sales chart</h2><p>Revenue recorded during stock-out sales, last 7 days.</p></div>
+            </div>
+            {{#if salesChart}}
+            <div class="sales-bar-chart" aria-label="Revenue by day">
+              {{#each salesChart}}
+              <div class="bar-chart-row" title="{{label}}: ₱{{revenueDisplay}}">
+                <strong>{{label}}</strong>
+                <div class="bar-track"><span class="bar-fill" style="width: {{barHeight}}%"></span></div>
+                <span class="bar-value">₱{{revenueDisplay}}</span>
+              </div>
+              {{/each}}
+            </div>
+            {{else}}
+            <div class="empty-state compact"><strong>No sales chart data</strong></div>
+            {{/if}}
+          </article>
+          <article class="panel expiration-panel">
+            <div class="panel-heading"><div><h2>Expiration</h2><p>{{expiredCount}} expired · {{expiringCount}} expiring soon</p></div></div>
+            {{#if hasExpirationItems}}
+            <div class="expiry-list">
+              {{#each expirationItems}}
+              <div class="expiry-item">
+                <span class="expiry-dot {{#if isExpired}}dot-red{{else}}dot-amber{{/if}}"></span>
+                <span class="expiry-copy"><strong>{{name}}</strong><small>{{#if isExpired}}Expired{{else}}Expires{{/if}} {{expiryDateDisplay}}</small></span>
+              </div>
+              {{/each}}
+            </div>
+            {{else}}
+            <div class="empty-state compact"><strong>No expirations soon</strong><p>No products expire within 30 days.</p></div>
+            {{/if}}
+          </article>
+        </section>
+
+        <section class="panel top-products-panel">
+          <div class="panel-heading"><div><h2>Best-selling products</h2><p>Products with the highest total stock-out quantity.</p></div></div>
+          {{#if hasTopProducts}}
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>PRODUCT</th><th>UNITS SOLD</th><th>TOTAL SALES</th></tr></thead>
+              <tbody>
+                {{#each topProducts}}
+                <tr><td><strong>{{name}}</strong></td><td>{{quantityDisplay}}</td><td>₱{{revenueDisplay}}</td></tr>
+                {{/each}}
+              </tbody>
+            </table>
+          </div>
+          {{else}}
+          <div class="empty-state compact"><strong>No product sales yet</strong><p>Record a stock-out movement to calculate sales.</p></div>
+          {{/if}}
+        </section>
+
+        <section class="panel growth-products-panel">
+          <div class="panel-heading"><div><h2>Growth product</h2><p>Stock-out sales growth compared with the previous 7 days.</p></div></div>
+          {{#if hasGrowthProducts}}
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>PRODUCT</th><th>TOTAL UNITS SOLD</th><th>GROWTH</th></tr></thead>
+              <tbody>
+                {{#each growthProducts}}
+                <tr>
+                  <td><strong>{{name}}</strong></td>
+                  <td>{{quantityDisplay}}</td>
+                  <td><span class="growth-badge {{#if isGrowthNeutral}}growth-neutral{{else}}{{#if isGrowthPositive}}growth-positive{{else}}growth-negative{{/if}}{{/if}}"><span class="growth-arrow" aria-hidden="true">{{growthArrow}}</span> {{growthDisplay}}</span></td>
+                </tr>
+                {{/each}}
+              </tbody>
+            </table>
+          </div>
+          {{else}}
+          <div class="empty-state compact"><strong>No growth data yet</strong><p>Record stock-out movements to compare product growth.</p></div>
+          {{/if}}
         </section>
 
         <section class="panel overview-activity">

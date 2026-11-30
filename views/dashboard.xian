@@ -84,7 +84,7 @@
           <div class="table-wrap">
             <table class="inventory-grid-table">
               <thead>
-                <tr><th>PRODUCT</th><th>CATEGORY</th><th>BRAND</th><th>BARCODE</th><th>PURCHASE</th><th>SELLING</th><th>QUANTITY</th><th>STATUS</th><th>EXPIRATION</th><th>SUPPLIER</th><th>ACTIONS</th></tr>
+                <tr><th>PRODUCT</th><th>CATEGORY</th><th>BRAND</th><th>BARCODE</th><th>PURCHASE</th><th>SELLING</th><th>QUANTITY</th><th>SOLD</th><th>STATUS</th><th>EXPIRATION</th><th>SUPPLIER</th><th>ACTIONS</th></tr>
               </thead>
               <tbody>
                 {{#each products}}
@@ -101,6 +101,7 @@
                   <td>₱{{purchasePriceDisplay}}</td>
                   <td>₱{{sellingPriceDisplay}}</td>
                   <td><strong>{{quantityDisplay}}</strong> <span class="unit-label">{{unit}}</span></td>
+                  <td><strong>{{soldQuantityDisplay}}</strong> <small class="subline">₱{{salesRevenueDisplay}}</small></td>
                   <td><span class="badge {{stockBadgeClass}}">{{stockStatus}}</span></td>
                   <td>{{#if expiryBadgeClass}}<span class="badge {{expiryBadgeClass}}">{{expiryDateDisplay}}</span>{{else}}{{expiryDateDisplay}}{{/if}}</td>
                   <td>{{supplierDisplay}}</td>
@@ -118,6 +119,13 @@
               </tbody>
             </table>
           </div>
+          {{#if hasMultiplePages}}
+          <nav class="pagination" aria-label="Inventory pagination">
+            {{#if canPreviousPage}}<a class="page-button" href="/inventory?page={{previousPage}}&search={{search}}&category={{category}}&status={{status}}&sort={{sort}}">← Previous</a>{{else}}<span class="page-button page-disabled">← Previous</span>{{/if}}
+            {{#each pageNumbers}}<a class="page-button {{#if isCurrent}}page-current{{/if}}" href="/inventory?page={{number}}&search={{../search}}&category={{../category}}&status={{../status}}&sort={{../sort}}"{{#if isCurrent}} aria-current="page"{{/if}}>{{number}}</a>{{/each}}
+            {{#if canNextPage}}<a class="page-button" href="/inventory?page={{nextPage}}&search={{search}}&category={{category}}&status={{status}}&sort={{sort}}">Next →</a>{{else}}<span class="page-button page-disabled">Next →</span>{{/if}}
+          </nav>
+          {{/if}}
           {{else}}
           <div class="empty-state">
             <span class="empty-icon" aria-hidden="true">▤</span>
@@ -125,6 +133,26 @@
             <p>{{#if hasProducts}}Try adjusting the search or filters.{{else}}Add your first product to start tracking stock.{{/if}}</p>
             {{#if canAddProducts}}{{#unless hasProducts}}<button class="button button-primary" type="button" data-open-product>Add your first product</button>{{/unless}}{{/if}}
           </div>
+          {{/if}}
+        </section>
+
+        <section class="panel sales-per-product-panel">
+          <div class="panel-heading">
+            <div><h2>Sales per product</h2><p>Stock-out sales totals for each product.</p></div>
+          </div>
+          {{#if hasSalesRows}}
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>PRODUCT</th><th>UNITS SOLD</th><th>SALES REVENUE</th></tr></thead>
+              <tbody>
+                {{#each salesRows}}
+                <tr><td><strong>{{name}}</strong></td><td>{{quantityDisplay}} {{unit}}</td><td>₱{{revenueDisplay}}</td></tr>
+                {{/each}}
+              </tbody>
+            </table>
+          </div>
+          {{else}}
+          <div class="empty-state compact"><strong>No sales recorded</strong><p>Stock-out movements will appear here as product sales.</p></div>
           {{/if}}
         </section>
 
@@ -140,7 +168,7 @@
                 {{#each recentMovements}}
                 <tr>
                   <td><strong>{{Product.name}}</strong><small class="subline">{{Product.sku}}</small></td>
-                  <td><span class="movement-label {{movementClass}}">{{movementLabel}}</span></td>
+                  <td><span class="movement-label {{movementClass}}"><span class="movement-arrow" aria-hidden="true">{{movementArrow}}</span> {{movementLabel}}</span></td>
                   <td>{{quantityDisplay}}</td>
                   <td>{{#if note}}{{note}}{{else}}—{{/if}}</td>
                   <td class="date-cell">{{dateDisplay}}</td>

@@ -215,6 +215,30 @@ td strong { color: #344139; font-weight: 600; }
 .app-body .sidebar-close { color: #c1cee0; }
 .app-body .sidebar-close:hover { background: #172d4a; }
 
+.sales-chart-panel { min-height: 260px; }
+.sales-bar-chart { display: grid; gap: 10px; padding: 18px 20px 20px; }
+.bar-chart-row { display: grid; grid-template-columns: 36px 1fr 86px; align-items: center; gap: 9px; }
+.bar-chart-row strong { color: #526984; font-size: 10px; }
+.bar-track { height: 18px; overflow: hidden; border-radius: 5px; background: #edf3fa; }
+.bar-fill { display: block; min-width: 3px; height: 100%; border-radius: 5px; background: linear-gradient(90deg, #47749b, #173d68); }
+.bar-value { color: #526984; font-size: 10px; font-weight: 700; text-align: right; white-space: nowrap; }
+.expiration-panel { min-height: 260px; }
+.top-products-panel, .sales-per-product-panel, .growth-products-panel { margin-bottom: 20px; }
+.sales-per-product-panel { margin-top: 20px; }
+.growth-badge { display: inline-flex; min-height: 22px; align-items: center; padding: 0 7px; border-radius: 5px; font-size: 10px; font-weight: 700; }
+.growth-positive { color: #31744b; background: #eaf5ec; }
+.growth-negative { color: #ac5148; background: #fcebea; }
+.growth-neutral { color: #526984; background: #edf3fa; }
+.growth-arrow { margin-right: 4px; font-size: 14px; line-height: 1; }
+.movement-arrow { display: inline-grid; width: 20px; height: 20px; place-items: center; margin-right: 3px; border-radius: 50%; color: inherit; background: currentColor; }
+.movement-arrow { color: inherit; }
+.movement-in .movement-arrow { color: #31744b; background: #eaf5ec; }
+.movement-out .movement-arrow { color: #ba625b; background: #fcebea; }
+.pagination { display: flex; align-items: center; justify-content: flex-end; gap: 5px; padding: 12px 18px; border-top: 1px solid #edf0ec; }
+.page-button { display: inline-grid; min-width: 34px; height: 34px; place-items: center; padding: 0 9px; border: 1px solid #e1e7ef; border-radius: 6px; color: #526984; background: #fff; font-size: 11px; font-weight: 700; }
+.page-current { border-color: #173d68; color: #fff; background: #173d68; }
+.page-disabled { color: #aab3bf; background: #f7f9fc; }
+
 .auth-body { min-height: 100vh; background: white; }
 .auth-layout { display: grid; min-height: 100vh; grid-template-columns: minmax(350px, .88fr) 1.12fr; }
 .auth-aside { position: relative; display: flex; min-height: 100vh; flex-direction: column; padding: 33px clamp(28px, 5vw, 72px); overflow: hidden; color: white; background: #246846; }
