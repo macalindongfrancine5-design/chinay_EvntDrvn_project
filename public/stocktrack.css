@@ -216,12 +216,17 @@ td strong { color: #344139; font-weight: 600; }
 .app-body .sidebar-close:hover { background: #172d4a; }
 
 .sales-chart-panel { min-height: 260px; }
-.sales-bar-chart { display: grid; gap: 10px; padding: 18px 20px 20px; }
-.bar-chart-row { display: grid; grid-template-columns: 36px 1fr 86px; align-items: center; gap: 9px; }
-.bar-chart-row strong { color: #526984; font-size: 10px; }
-.bar-track { height: 18px; overflow: hidden; border-radius: 5px; background: #edf3fa; }
-.bar-fill { display: block; min-width: 3px; height: 100%; border-radius: 5px; background: linear-gradient(90deg, #47749b, #173d68); }
-.bar-value { color: #526984; font-size: 10px; font-weight: 700; text-align: right; white-space: nowrap; }
+.sales-line-chart { padding: 12px 15px 16px; }
+.sales-line-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.sales-chart-gridline { stroke: #dce2e8; stroke-width: 1; }
+.sales-chart-vertical-gridline { stroke-opacity: .7; }
+.sales-chart-axis { stroke: #586574; stroke-width: 2.5; }
+.sales-chart-axis-arrow { fill: #586574; }
+.sales-chart-line { fill: none; stroke: #4ab6bd; stroke-linecap: round; stroke-linejoin: round; stroke-width: 4; }
+.sales-chart-point { fill: #fff; stroke: #4ab6bd; stroke-width: 4; }
+.sales-chart-y-label, .sales-chart-x-label { fill: #65717e; font-family: "DM Sans", sans-serif; font-size: 11px; }
+.sales-chart-y-label { text-anchor: end; dominant-baseline: middle; }
+.sales-chart-x-label { text-anchor: middle; }
 .expiration-panel { min-height: 260px; }
 .top-products-panel, .sales-per-product-panel, .growth-products-panel { margin-bottom: 20px; }
 .sales-per-product-panel { margin-top: 20px; }

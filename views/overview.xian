@@ -30,17 +30,32 @@
         <section class="dashboard-grid">
           <article class="panel sales-chart-panel">
             <div class="panel-heading">
-              <div><h2>Sales chart</h2><p>Revenue recorded during stock-out sales, last 7 days.</p></div>
+              <div><h2>Sales chart</h2><p>{{#if salesChartIsSample}}Sample trend preview — illustrative values only.{{else}}Revenue recorded during stock-out sales, last 7 days.{{/if}}</p></div>
             </div>
             {{#if salesChart}}
-            <div class="sales-bar-chart" aria-label="Revenue by day">
-              {{#each salesChart}}
-              <div class="bar-chart-row" title="{{label}}: ₱{{revenueDisplay}}">
-                <strong>{{label}}</strong>
-                <div class="bar-track"><span class="bar-fill" style="width: {{barHeight}}%"></span></div>
-                <span class="bar-value">₱{{revenueDisplay}}</span>
-              </div>
-              {{/each}}
+            <div class="sales-line-chart">
+              <svg viewBox="0 0 760 330" role="img" aria-labelledby="sales-chart-title sales-chart-description">
+                <title id="sales-chart-title">Revenue by day</title>
+                <desc id="sales-chart-description">Daily sales revenue over the last seven days, shown as a line chart.</desc>
+                {{#each salesChartYAxis}}
+                <line class="sales-chart-gridline" x1="72" y1="{{y}}" x2="718" y2="{{y}}"></line>
+                <text class="sales-chart-y-label" x="61" y="{{y}}">₱{{value}}</text>
+                {{/each}}
+                {{#each salesChart}}
+                <line class="sales-chart-gridline sales-chart-vertical-gridline" x1="{{x}}" y1="28" x2="{{x}}" y2="270"></line>
+                {{/each}}
+                <line class="sales-chart-axis" x1="72" y1="270" x2="728" y2="270"></line>
+                <polygon class="sales-chart-axis-arrow" points="738,270 718,264 718,276"></polygon>
+                <line class="sales-chart-axis" x1="72" y1="270" x2="72" y2="30"></line>
+                <polygon class="sales-chart-axis-arrow" points="72,18 66,38 78,38"></polygon>
+                <polyline class="sales-chart-line" points="{{salesChartPoints}}"></polyline>
+                {{#each salesChart}}
+                <circle class="sales-chart-point" cx="{{x}}" cy="{{y}}" r="6">
+                  <title>{{label}}: ₱{{revenueDisplay}}</title>
+                </circle>
+                <text class="sales-chart-x-label" x="{{x}}" y="296">{{label}}</text>
+                {{/each}}
+              </svg>
             </div>
             {{else}}
             <div class="empty-state compact"><strong>No sales chart data</strong></div>

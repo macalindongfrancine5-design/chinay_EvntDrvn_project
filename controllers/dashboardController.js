@@ -74,14 +74,47 @@ export const dashboardPage = async (req, res) => {
       salesByProduct.set(productName, existing);
     });
     const salesChart = [...salesByDay.entries()].map(([date, revenue]) => ({
-      date,
-      label: new Date(`${date}T00:00:00.000Z`).toLocaleDateString("en-PH", { weekday: "short", timeZone: "UTC" }),
-      revenue,
-      revenueDisplay: revenue.toLocaleString("en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-    }));
-    const chartMax = Math.max(...salesChart.map((item) => item.revenue), 1);
-    salesChart.forEach((item) => {
-      item.barHeight = Math.max(item.revenue > 0 ? 8 : 2, Math.round((item.revenue / chartMax) * 100));
+        date,
+        label: new Date(`${date}T00:00:00.000Z`).toLocaleDateString("en-PH", {
+          month: "short", day: "numeric", timeZone: "UTC"
+        }),
+        revenue,
+        revenueDisplay: revenue.toLocaleString("en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+      }));
+    const salesChartIsSample = !salesChart.some((item) => item.revenue > 0);
+    if (salesChartIsSample) {
+      [300, 400, 400, 500, 400, 550, 700].forEach((revenue, index) => {
+        salesChart[index].revenue = revenue;
+        salesChart[index].revenueDisplay = revenue.toLocaleString("en-PH", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        });
+      });
+    }
+    const maxRevenue = Math.max(...salesChart.map((item) => item.revenue), 1);
+    const rawTickSize = maxRevenue / 4;
+    const tickMagnitude = 10 ** Math.floor(Math.log10(rawTickSize));
+    const tickStep = Math.ceil(rawTickSize / tickMagnitude) * tickMagnitude;
+    const chartMax = tickStep * 4;
+    const chartLeft = 72;
+    const chartRight = 718;
+    const chartTop = 28;
+    const chartBottom = 270;
+    const chartHeight = chartBottom - chartTop;
+    const chartWidth = chartRight - chartLeft;
+    const salesChartPoints = salesChart.map((item, index) => {
+      const x = chartLeft + (chartWidth * index) / (salesChart.length - 1);
+      const y = chartBottom - (item.revenue / chartMax) * chartHeight;
+      item.x = Number(x.toFixed(2));
+      item.y = Number(y.toFixed(2));
+      return `${item.x},${item.y}`;
+    }).join(" ");
+    const salesChartYAxis = Array.from({ length: 5 }, (_, index) => {
+      const value = tickStep * index;
+      return {
+        value: value.toLocaleString("en-PH", { maximumFractionDigits: 2 }),
+        y: Number((chartBottom - (value / chartMax) * chartHeight).toFixed(2))
+      };
     });
     const topProducts = [...salesByProduct.values()]
       .sort((a, b) => b.quantity - a.quantity)
@@ -137,6 +170,9 @@ export const dashboardPage = async (req, res) => {
       expiredCount,
       expiringCount,
       salesChart,
+      salesChartIsSample,
+      salesChartPoints,
+      salesChartYAxis,
       topProducts,
       hasTopProducts: topProducts.length > 0,
       growthProducts,
